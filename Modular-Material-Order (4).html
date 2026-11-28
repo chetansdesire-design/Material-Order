@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modular Material Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Pastel workshop order slip: lavender, peach, mint, sky, butter. Rows for fast entry. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbf9fe,#17141d);--ink:light-dark(#2e2640,#efeaf6);--mut:light-dark(#6e6582,#a69eb5);--card:light-dark(#fff,#211d29);--line:light-dark(#e9e3f2,#3a3446);
+ --acc:#c9bbf7;--accInk:#2e2640;--accD:light-dark(#6c5ad1,#b9a8f0);--accS:light-dark(#f3efff,#2b2540);--sec:light-dark(#f7f4fb,#2a2533);
+ --mint:light-dark(#dcf3ea,#1f3a31);--peach:light-dark(#ffe7dc,#3d2a22);--sky:light-dark(#dfeeff,#1f2f42);--butter:light-dark(#fff3c9,#3a3420);--pink:light-dark(#fde2ec,#3d2430);--lilac:light-dark(#ece6ff,#2c2645);
+ --wood:#e8cfa3;--wood2:#c9a46b;--warn:light-dark(#c2410c,#ffb38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,38px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px;font-weight:800;display:flex;align-items:center;gap:10px}
+h3{font-size:16px;margin:0 0 10px;font-weight:600}
+.step{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--accInk);font-size:15px;flex:none}
+p.sub{margin:0;color:var(--mut);max-width:75ch}
+.top{background:linear-gradient(120deg,var(--lilac),var(--peach) 60%,var(--mint));border-bottom:4px solid var(--acc)}
+.top input{background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.25))}
+.top label{color:var(--ink)}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.stackc{position:static!important}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+input:hover,select:hover{border-color:var(--acc)}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accD);outline-offset:1px}
+details.sec{border-bottom:1px solid var(--line);padding:4px 0 14px;margin-bottom:10px}
+details.sec:last-child{border-bottom:0;margin-bottom:0}
+details.sec>summary{font-weight:800;font-size:16px;padding:8px 0;list-style:none;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+details.sec>summary::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--dot,var(--acc));flex:none}
+details.sec>summary::after{content:"+";font-size:22px;color:var(--mut);margin-left:auto}details.sec[open]>summary::after{content:"–"}
+details.sec>summary::-webkit-details-marker{display:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%;background:var(--sec)}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);padding:10px 14px;flex:1}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:9px 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+button.ghost{background:transparent}
+button.x{min-height:36px;padding:4px 10px;font-size:14px}
+.stackc{position:sticky;top:12px}
+.fig{position:relative;height:190px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:clamp(44px,7vw,68px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:14px;font-size:15px}
+.kv b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost{margin-top:14px;padding:12px;border-radius:12px;background:var(--mint);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cost b{font-size:26px;white-space:nowrap}
+.rooms{margin-top:12px;font-size:14px;display:grid;gap:4px}
+.rooms:empty{display:none}
+.rooms div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--sky);border-radius:8px}
+.warnbox{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--peach);font-size:14px}
+.warnbox:empty{display:none}
+.adds{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+.adds button{font-weight:500;background:var(--lilac);border-color:transparent}
+.adds.tiny{gap:6px}
+.adds.tiny button{min-height:30px;padding:3px 10px;font-size:12.5px;border-radius:999px;font-weight:500}
+.adds.tiny button:hover{background:var(--acc)}
+.del{display:inline-grid;place-items:center;width:36px;min-height:36px;padding:0;border-radius:9px;background:var(--pink);border-color:transparent;color:var(--warn)}
+.del:hover{border-color:var(--warn)}.del svg{width:17px;height:17px}
+.ph{display:flex;gap:4px;align-items:center}
+.ph .add{min-height:36px;padding:3px 10px;font-size:13px;font-weight:500;background:var(--sky);border-color:transparent;white-space:nowrap}
+.thumb{padding:0;min-height:0;width:44px;height:36px;border-radius:7px;overflow:hidden;border:1px solid var(--line);flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .rm{min-height:28px;width:28px;padding:0;font-size:12px;border-radius:7px}
+.oth{width:30px;height:24px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+.inimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.inimgs>div{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+dialog#view{border:0;border-radius:16px;padding:12px;background:var(--card);color:var(--ink);max-width:min(92vw,640px)}
+dialog#view::backdrop{background:rgba(30,20,50,.55)}
+dialog#view img{display:block;max-width:100%;max-height:70vh;border-radius:10px}
+dialog#view p{margin:8px 0 0;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.saves{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:10px;border-radius:14px;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.2))}
+.saves select{width:auto;min-width:220px;flex:1 1 220px;max-width:360px}
+.saves button{min-height:42px}
+.saves .note{flex:1 1 100%;margin:0}
+.hint{font-size:13px;color:var(--mut);margin:0 0 8px}
+kbd{font:600 12px Archivo,system-ui;background:var(--sec);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+/* rows tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);-webkit-overflow-scrolling:touch}
+table.rows{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+#modT{min-width:1560px}#shT{min-width:1320px}#scrT td{white-space:nowrap}
+.rows th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:10px 6px;background:var(--sec);border-bottom:1px solid var(--line);white-space:nowrap}
+.rows td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rows tr:last-child td{border-bottom:0}
+.rows tbody tr:nth-child(even) td{background:light-dark(#fdfcff,#1d1a24)}
+.rows tbody tr:hover td{background:var(--accS)}
+.rows input,.rows select{min-height:40px;padding:6px 8px;font-size:15px}
+.rows input[inputmode]{text-align:right;font-variant-numeric:tabular-nums}
+.rows .n{width:74px}.rows .n2{width:64px}
+.rows th.stk,.rows td.stk{position:sticky;left:0;z-index:2;background:var(--card)}
+.rows th.stk{background:var(--sec)}
+.rows td.stk{box-shadow:inset 6px 0 0 var(--sc,#ccc)}
+.nmc{display:flex;gap:6px;align-items:center;padding-left:8px;width:250px}
+.rn{font-size:12px;color:var(--mut);width:22px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.info{font-size:12px;color:var(--mut);min-width:200px;line-height:1.35}
+.acts2{white-space:nowrap}
+.rows input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--accD)}
+input[type=color]{padding:2px;min-height:38px;width:48px}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;border-top:1px dashed var(--line);background:var(--sec)}
+.addrow select{width:auto;min-width:190px}
+/* order sheet */
+table{width:100%;border-collapse:collapse;font-size:15px}
+#order th,#cut th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+#order td,#cut td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cat td{background:var(--sec);font-weight:800;font-size:14px;border-bottom:0}
+tr.cb td{background:var(--butter)}tr.cl td{background:var(--peach)}tr.ce td{background:var(--pink)}tr.ca td{background:var(--mint)}tr.ch td{background:var(--sky)}tr.cf td{background:var(--lilac)}
+tr.warn td:first-child{box-shadow:inset 4px 0 0 var(--warn)}
+.wtag{color:var(--warn);font-weight:600}
+td input.rate{width:100px;min-height:38px;padding:6px 8px;text-align:right}
+.spec{color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px;border:1px solid var(--line)}
+tfoot td{font-weight:600;border-bottom:0!important;padding:5px 8px}
+tfoot tr:last-child td{font-weight:800;font-size:18px;border-top:2px solid var(--ink);background:var(--mint)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+.acts select{width:auto;min-width:200px}
+.note{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;display:flex;gap:12px;align-items:center;z-index:20}
+.toast.on{opacity:1}.toast.act{pointer-events:auto}
+.toast button{background:var(--acc);color:var(--accInk);border:0;min-height:34px;padding:4px 12px}
+details.more{margin-top:14px}details.more>summary{cursor:pointer;font-weight:600;min-height:40px}
+.mbar{display:none}
+@media(max-width:860px){
+ body{padding-bottom:78px}
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--card);border-top:3px solid var(--acc);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+ .mbar b{font-size:20px}
+ .toast{bottom:88px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr.cat td,.stack tfoot td{padding-inline-start:8px!important}.stack tr.cat td::before,.stack tfoot td::before{content:none}.stack tfoot tr{display:flex;justify-content:space-between}.acts button,.acts select{flex:1 1 100%}.nmc{width:190px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.saves,.adds,.acts,button:not(.thumb),.stackc,details.more,.hero,#setBand,#shadesBand,#modsBand,.mbar{display:none!important}.top{background:none;border:0}body{background:#fff;color:#000}td input.rate{border:0;width:auto;background:none}.step{display:none}tr.cat td{background:#eee!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<datalist id="dlBoard"><option>Century</option><option>Greenply</option><option>Greenpanel</option><option>Action TESA</option><option>Kitply</option><option>Archidply</option><option>Duroply</option><option>Austin</option><option>Merino</option><option>Local / other</option></datalist>
+<datalist id="dlLam"><option>Merino</option><option>Greenlam</option><option>Century Laminates</option><option>Royale Touche</option><option>Stylam</option><option>Virgo</option><option>Advance</option><option>Sunmica</option><option>Formica</option><option>Durian</option><option>Local / other</option></datalist>
+<datalist id="dlEB"><option>Rehau</option><option>Döllken</option><option>Egger</option><option>Merino</option><option>Greenlam</option><option>Action TESA</option><option>Local / other</option></datalist>
+<datalist id="dlGlue"><option>Fevicol (Pidilite)</option><option>Jivanjor</option><option>Local / other</option></datalist>
+<datalist id="dlHw"><option>Hettich</option><option>Häfele</option><option>Ebco</option><option>Blum</option><option>Godrej</option><option>Ozone</option><option>Dorset</option><option>Sleek</option><option>Local / other</option></datalist>
+<datalist id="dlRoom"><option>Kitchen</option><option>Master bedroom</option><option>Bedroom 2</option><option>Kids room</option><option>Living</option><option>Dining</option><option>Pooja</option><option>Study</option><option>Bathroom</option><option>Utility</option><option>Foyer</option></datalist>
+
+<header class="band top"><div class="wrap">
+  <h1>Modular material order</h1>
+  <p class="sub">Type each cabinet as a row, like a spreadsheet. Boards, laminates with shade codes, edge band, Fevicol and hardware are counted brand-wise, ready to send to each supplier.</p>
+  <div class="proj">
+    <label>Client / project<input data-p="client"></label>
+    <label>Site<input data-p="site"></label>
+    <label>Order date<input data-p="date" type="date"></label>
+  </div>
+  <div class="saves">
+    <button class="pri" id="svBtn">💾 Save project</button>
+    <select id="svList" aria-label="Saved projects"></select>
+    <button id="svOpen">Open</button>
+    <button id="svNew" class="ghost">+ New project</button>
+    <button id="svDel" class="del" aria-label="Delete saved project" title="Delete saved project"></button>
+    <p class="note" id="svNote"></p>
+  </div>
+</div></header>
+
+<section class="band" id="setBand"><div class="wrap">
+ <h2 style="margin-bottom:12px"><span class="step">1</span>Materials &amp; brands</h2>
+ <div class="hero">
+  <div class="panel">
+    <details class="sec" open style="--dot:var(--accD)"><summary>Type of work</summary>
+      <div class="seg" id="work"><button data-w="manual">Manual (carpenter)</button><button data-w="modular">Modular (factory)</button></div>
+      <p class="note" id="worknote" style="margin:6px 0 0"></p>
+    </details>
+    <details class="sec" open style="--dot:#e9c46a"><summary>Board – base material</summary>
+      <div class="grid">
+      <label>Carcass material<select data-k="cBase" class="mat"></select></label>
+      <label>Carcass brand<input data-k="cBrand" list="dlBoard"></label>
+      <label>Carcass thickness (mm)<select data-k="ct"><option>18</option><option>16</option><option>19</option><option>25</option><option>12</option></select></label>
+      <label>Carcass finish<select data-k="cFin"><option value="plain">Plain board + laminate</option><option value="prelam">Pre-laminated board</option></select></label>
+      <label>Shutter material<select data-k="sBase" class="mat"></select></label>
+      <label>Shutter brand<input data-k="sBrand" list="dlBoard"></label>
+      <label>Shutter thickness (mm)<select data-k="st"><option>18</option><option>19</option><option>16</option><option>25</option></select></label>
+      <label>Shutter finish<select data-k="sFin"><option value="lam">Laminate</option><option value="acrylic">Acrylic</option><option value="pu">PU paint</option><option value="prelam">Pre-laminated board</option></select></label>
+      <label>Back panel material<select data-k="bBase" class="mat"></select></label>
+      <label>Back panel brand<input data-k="bBrand" list="dlBoard"></label>
+      <label>Back thickness (mm)<select data-k="bt"><option>8</option><option>6</option><option>9</option><option>12</option></select></label>
+      <label>Board sheet size<select data-k="sheet"><option value="32">8 × 4 ft</option><option value="28">7 × 4 ft</option><option value="24">6 × 4 ft</option></select></label>
+      <label>Wastage %<input data-k="waste" type="number" min="0" max="50" inputmode="decimal"></label>
+    </div></details>
+    <details class="sec" style="--dot:#7fd1ae"><summary>Adhesive</summary><div class="grid">
+      <label>Glue brand<input data-k="glueBrand" list="dlGlue"></label>
+      <label>Glue grade<select data-k="glue"><option>SH</option><option>Marine</option><option>Hi-Per</option><option>HeatX</option></select></label>
+      <label>Laminate sq ft per kg<input data-k="covLam" type="number" min="5" inputmode="decimal"></label>
+      <label>Board sq ft per kg (joints)<input data-k="covJoin" type="number" min="10" inputmode="decimal"></label>
+    </div></details>
+    <details class="sec" style="--dot:#8ec1f2"><summary>Hardware brands</summary><div class="grid">
+      <label>Hinge type<select data-k="hinge"></select></label>
+      <label>Hinge crank<select data-k="crank"><option value="auto">Auto (0 + 8 crank)</option><option value="0">All 0 crank (full overlay)</option><option value="8">All 8 crank (half overlay)</option><option value="15">All 15 crank (inset)</option></select></label>
+      <label>Hinge brand<input data-k="hBrand" list="dlHw"></label>
+      <label>Drawer channels<select data-k="chan"><option>Telescopic soft-close</option><option>Telescopic normal</option><option>Tandem box (full)</option><option>Undermount soft-close</option></select></label>
+      <label>Channel brand<input data-k="chBrand" list="dlHw"></label>
+      <label>Handle type<select data-k="handle"><option value="bar">Bar handle (pcs)</option><option value="knob">Knob (pcs)</option><option value="profile">G / J profile (rft)</option><option value="push">Push-to-open (handleless)</option></select></label>
+      <label>Handle brand<input data-k="hdBrand" list="dlHw"></label>
+      <label>Handle model / size<input data-k="hdCode" placeholder="e.g. 160 mm matt black"></label>
+      <label>Other hardware brand<input data-k="oBrand" list="dlHw" placeholder="lift-up, sliding, rods"></label>
+      <label>Fixings brand<input data-k="fxBrand" list="dlHw" placeholder="minifix, screws"></label>
+      <label>Drawer front height (mm)<input data-k="dfH" type="number" min="80" inputmode="decimal"></label>
+      <label>Measurement unit<select data-k="unit"><option value="mm">mm</option><option value="in">inch</option><option value="ft">feet</option></select></label>
+      <label>GST %<input data-k="gst" type="number" min="0" max="28" inputmode="decimal"></label>
+      <label>Screw type<select data-k="scrType"><option>Screws</option><option>Self-tapping screw</option><option>Drywall screw (black)</option><option>SS screw</option><option>GI wood screw</option></select></label>
+      <label>Screw pack<select data-k="scrPack"><option value="100">Box of 100</option><option value="200">Box of 200</option><option value="500">Box of 500</option><option value="1000">Box of 1000</option></select></label>
+    </div>
+    <h3 style="margin:16px 0 6px">Screws by size (length × dia, mm)</h3>
+    <p class="note" style="margin:0 0 8px">Grey number = worked out from your cabinets. Type your own pcs to change it, or clear the box to go back. 10% extra is added when boxes are counted.</p>
+    <div class="tw"><table class="rows" id="scrT"><thead><tr><th>Size</th><th>Used for</th><th style="text-align:right">Pcs</th><th style="text-align:right">Boxes</th></tr></thead><tbody id="scrB"></tbody></table></div>
+    </details>
+  </div>
+  <aside class="panel stackc" aria-live="polite">
+    <h3>Board sheets to order</h3>
+    <div class="fig"><svg id="stack" role="img" aria-label="Stack of board sheets"></svg></div>
+    <div class="big" id="bigN">0</div>
+    <div class="note" id="bigSub"></div>
+    <div class="kv" id="kv"></div>
+    <div class="cost"><span>Estimated total incl. GST</span><b id="tot2">₹0</b></div>
+    <div class="rooms" id="rooms"></div>
+    <div class="warnbox" id="warns"></div>
+  </aside>
+ </div>
+</div></section>
+
+<section class="band" id="shadesBand" style="padding-top:0"><div class="wrap">
+  <h2><span class="step">2</span>Laminate shades &amp; edge band codes</h2>
+  <p class="sub">One row per outer colour, such as kitchen shutters, wardrobe or TV unit. Each cabinet then picks its shade, and laminate and edge band are ordered shade by shade.</p>
+  <div class="adds" style="margin-bottom:12px"><button class="pri" id="addShade">+ Add shade</button></div>
+  <div class="tw"><table class="rows" id="shT"><thead><tr><th class="stk">Used for</th><th>Laminate brand</th><th>Laminate code</th><th>Laminate photo</th><th>Shade name</th><th>Finish</th><th>Thickness</th><th>Edge band brand</th><th>Edge band code</th><th>Edge band photo</th><th>Cabinets</th><th></th></tr></thead><tbody id="shades"></tbody></table></div>
+  <div class="panel" style="margin-top:16px;border-left:6px solid var(--pink)">
+    <h3>Inner laminate &amp; edge band <span class="note" style="font-weight:400">(inside of carcass, same for all cabinets)</span></h3>
+    <div class="grid">
+      <label>Inner laminate<select data-k="inLam"><option>0.8 mm liner</option><option>0.72 mm liner</option><option>1 mm liner</option><option>0.92 mm suede</option></select></label>
+      <label>Inner laminate brand<input data-k="inBrand" list="dlLam"></label>
+      <label>Inner laminate code<input data-k="inCode" placeholder="e.g. liner white code"></label>
+      <label>Inner edge band<select data-k="ebIn"><option>0.8 mm × 22</option><option>0.45 mm × 22</option><option>1 mm × 22</option></select></label>
+      <label>Inner edge band brand<input data-k="ebInBrand" list="dlEB"></label>
+      <label>Inner edge band code<input data-k="ebInCode" placeholder="match liner"></label>
+      <label>Outer edge band size<select data-k="ebOut"><option>2 mm × 22</option><option>1 mm × 22</option><option>1.3 mm × 22</option><option>2 mm × 25</option></select></label>
+      <label>Edge band roll (m)<input data-k="roll" type="number" min="10" inputmode="decimal"></label>
+    </div><div class="inimgs" id="inImgs"></div>
+  </div>
+</div></section>
+
+<section class="band" id="modsBand" style="padding-top:0"><div class="wrap">
+  <h2><span class="step">3</span>Cabinets &amp; measurements</h2>
+  <p class="sub">One row per carcass: width × height × depth, then shutters, drawers, shelves and shade. Tap a type to add a row.</p>
+  <div class="adds tiny" id="adds"></div>
+  <p class="hint"><kbd>Enter</kbd> moves down to the next row · <kbd>Enter</kbd> on the last row adds a copy · <kbd>Shift</kbd>+<kbd>Enter</kbd> moves up · <kbd>Tab</kbd> moves across. Scroll sideways for more columns.</p>
+  <div class="tw">
+   <table class="rows" id="modT"><thead><tr><th class="stk">Cabinet</th><th>Room</th><th>Width <span class="u"></span></th><th>Height <span class="u"></span></th><th>Depth <span class="u"></span></th><th>Qty</th><th>Shutters</th><th>Shutter type</th><th>Drawers</th><th>Shelves</th><th>Partitions</th><th>Rods</th><th>Exposed sides</th><th>Outer shade</th><th>Legs</th><th>Works out to</th><th></th></tr></thead><tbody id="mods"></tbody></table>
+   <div class="addrow"><select id="addType" aria-label="Cabinet type to add"></select><button class="pri" id="addRow">+ Add row</button><span class="note" id="modCount"></span></div>
+  </div>
+  <p class="note" id="samplenote" style="margin-top:10px">A sample kitchen and wardrobe are loaded so you can see how it works. Delete the rows or use “Clear all cabinets” at the bottom to start your own.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2><span class="step">4</span>Material order sheet</h2>
+  <p class="sub">Quantities include your wastage. Rates are sample figures; type your supplier's rates and they're remembered on this device.</p>
+  <div class="acts">
+    <select id="forSup" aria-label="Copy order for"><option value="all">All suppliers</option><option value="board">Board / plywood dealer</option><option value="lam">Laminate &amp; edge band dealer</option><option value="hw">Hardware, glue &amp; fixings dealer</option></select>
+    <button class="pri" id="cpTxt">Copy order (WhatsApp)</button>
+    <button id="cpTxtR" class="ghost">Copy with rates</button>
+    <button id="cpCsv" class="ghost">Copy CSV (Excel)</button>
+    <button id="prt" class="ghost">Print / Save PDF</button>
+    <button id="addX" class="ghost">+ Extra item</button>
+  </div>
+  <div class="panel" style="padding:8px 12px">
+  <table class="stack" id="order"><thead><tr><th>Item</th><th>Spec / code</th><th class="n">Qty</th><th>Unit</th><th class="n">Rate ₹</th><th class="n">Amount ₹</th></tr></thead><tbody id="ob"></tbody>
+  <tfoot><tr><td colspan="5">Subtotal</td><td class="n" id="sub">0</td></tr><tr><td colspan="5" id="gstl">GST</td><td class="n" id="gstv">0</td></tr><tr><td colspan="5">Total (estimate)</td><td class="n" id="tot">0</td></tr></tfoot></table>
+  </div>
+  <details class="more"><summary>Save / load project (backup)</summary>
+    <p class="note">Your work saves automatically on this device. To move it to another phone or computer, copy the backup code and paste it there.</p>
+    <textarea id="bk" rows="4" placeholder="Paste a backup code here, then press Load"></textarea>
+    <div class="acts"><button id="bkCopy">Copy backup code</button><button id="bkLoad">Load from code</button><button id="clr" class="ghost">Clear all cabinets</button><button id="rst" class="ghost">Reset to sample</button></div>
+  </details>
+  <details class="more"><summary>How quantities are worked out</summary>
+    <ul class="note">
+      <li>Carcass: 2 sides (H×D) + top &amp; bottom (W×D) + partitions (H×D) + shelves (section width × D) + drawer boxes. Back panel is W×H plus drawer bottoms.</li>
+      <li>Fronts: shutters cover the height left after drawer fronts. Drawer-only units share the full height between drawers.</li>
+      <li>Inner laminate goes on both faces of plain carcass boards, the inside of the back, and the balancing face of shutters. Outer laminate (per shade) goes on shutter fronts and exposed side panels. Laminate sheets are 8 × 4 ft.</li>
+      <li>Edge band: manual work bands front edges only; modular work bands all four edges of every carcass part. Outer band (per shade) goes round every shutter and drawer front. 10% extra is added.</li>
+      <li>Hinges by shutter height: up to 900 mm 2, up to 1500 mm 3, up to 2000 mm 4, above 5. Lift-up shutters get 2 hinges and 1 lift mechanism.</li>
+      <li>Channel size is the largest standard size that fits the depth minus 40 mm.</li>
+    </ul>
+  </details>
+</div></section>
+<div class="mbar"><div><b id="mbN">0</b> sheets · <b id="mbT">₹0</b></div><button class="pri" id="mbCopy">Copy order</button></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="imgPick" accept="image/*" hidden>
+<dialog id="view"><img id="viewImg" alt=""><p><span id="viewCap"></span><button class="ghost" id="viewClose">Close</button></p></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SQ=92903.04, U={mm:1,in:25.4,ft:304.8};
+const MATS=['HDHMR','HDHMR (pre-lam)','Plywood BWP (Marine, IS 710)','Plywood BWR (IS 303)','Plywood MR (Commercial)','Gurjan plywood BWP','Blockboard','MDF (interior)','MDF (exterior grade)','HDF','Particle board','Pre-lam particle board','WPC board','PVC foam board'];
+const MATRATE={'HDHMR':2900,'HDHMR (pre-lam)':3600,'Plywood BWP (Marine, IS 710)':3800,'Plywood BWR (IS 303)':3000,'Plywood MR (Commercial)':2400,'Gurjan plywood BWP':4600,'Blockboard':3200,'MDF (interior)':2100,'MDF (exterior grade)':2600,'HDF':2800,'Particle board':1500,'Pre-lam particle board':1900,'WPC board':3600,'PVC foam board':3000};
+const OLDM={'Plywood MR':'Plywood MR (Commercial)','Plywood BWR':'Plywood BWR (IS 303)','Plywood BWP (Marine)':'Plywood BWP (Marine, IS 710)','MDF':'MDF (interior)','WPC / PVC board':'WPC board'};
+const PRE={
+ base:{l:'Kitchen base',room:'Kitchen',w:600,h:720,d:560,sh:2,st:'hinged',dr:0,shf:1,par:0,rods:0,legs:true},
+ drawer:{l:'Drawer unit',room:'Kitchen',w:600,h:720,d:560,sh:0,st:'hinged',dr:3,shf:0,par:0,rods:0,legs:true},
+ wall:{l:'Kitchen wall',room:'Kitchen',w:600,h:720,d:300,sh:2,st:'hinged',dr:0,shf:1,par:0,rods:0,legs:false},
+ tall:{l:'Tall unit',room:'Kitchen',w:600,h:2100,d:560,sh:2,st:'hinged',dr:0,shf:4,par:0,rods:0,legs:true},
+ wardrobe:{l:'Wardrobe (hinged)',room:'Bedroom',w:1200,h:2100,d:600,sh:3,st:'hinged',dr:2,shf:4,par:1,rods:1,legs:false},
+ sliding:{l:'Wardrobe (sliding)',room:'Bedroom',w:1800,h:2400,d:600,sh:2,st:'sliding',dr:2,shf:5,par:2,rods:2,legs:false},
+ loft:{l:'Loft',room:'Bedroom',w:1200,h:600,d:600,sh:2,st:'hinged',dr:0,shf:0,par:0,rods:0,legs:false},
+ tv:{l:'TV unit',room:'Living',w:1800,h:450,d:400,sh:2,st:'liftup',dr:2,shf:0,par:2,rods:0,legs:false},
+ crockery:{l:'Crockery unit',room:'Dining',w:1200,h:2100,d:400,sh:4,st:'hinged',dr:0,shf:4,par:1,rods:0,legs:false},
+ shoe:{l:'Shoe rack',room:'Foyer',w:900,h:1000,d:350,sh:2,st:'hinged',dr:0,shf:3,par:0,rods:0,legs:false},
+ vanity:{l:'Vanity',room:'Bathroom',w:900,h:500,d:450,sh:2,st:'hinged',dr:0,shf:0,par:0,rods:0,legs:false},
+ study:{l:'Study table',room:'Study',w:1200,h:750,d:600,sh:0,st:'open',dr:2,shf:0,par:1,rods:0,legs:false},
+ custom:{l:'Custom',room:'',w:600,h:600,d:450,sh:1,st:'hinged',dr:0,shf:1,par:0,rods:0,legs:false}};
+const HINGES={'Soft-close hinge (hydraulic)':180,'Normal auto-close hinge':70,'Indian auto hinge (local)':40,'Clip-on soft-close hinge':260,'3D adjustable soft-close hinge':420,'Push-open hinge (no spring)':120,'Corner hinge 165° (wide angle)':450,'Blind corner / 45° angle hinge':350,'Glass door hinge':220,'Butt hinge SS (3")':45,'Butt hinge brass (3")':90};
+const OLDH={'Soft-close hinge':'Soft-close hinge (hydraulic)','Soft-close hinge (inset)':'Soft-close hinge (hydraulic)'};
+const SCREWS=[['13x3.5','hinge plates, small fittings',2.2],['16x3.5','hinges & drawer channels',0.6],['19x3.5','back panel, drawer bottom',0.7],['20x4','handles, small fittings',0.8],['25x4','back panel 9–12 mm, drawer box',0.9],['30x4','drawer fronts, fixed shelves',1],['35x4','beading, trims, profiles',1.1],['40x4','carcass joints (16 mm board)',1.2],['45x4','carcass joints (18 mm board)',1.3],['50x4.5','partitions, 25 mm board',1.7],['60x5','joining cabinets side by side',2.2],['65x5','frames, heavy joints',2.4],['75x5','wall fixing with plug',2.8],['90x6','heavy wall / loft fixing',4.2],['100x6','heavy wall / loft fixing',4.8]];
+const DSET={work:'manual',base:'Plywood BWR (IS 303)',baseBrand:'',cBase:'Plywood BWR (IS 303)',cBrand:'',ct:'18',cFin:'plain',sBase:'Plywood BWR (IS 303)',sBrand:'',st:'18',sFin:'lam',bBase:'Plywood MR (Commercial)',bBrand:'',bt:'8',sheet:'32',waste:10,
+ inLam:'0.8 mm liner',inBrand:'',inCode:'',ebIn:'0.8 mm × 22',ebInBrand:'',ebInCode:'',ebOut:'2 mm × 22',roll:50,glueBrand:'Fevicol (Pidilite)',glue:'SH',covLam:30,covJoin:100,
+ hinge:'Soft-close hinge (hydraulic)',crank:'auto',scrType:'Screws',scrPack:'100',hBrand:'',chan:'Telescopic soft-close',chBrand:'',handle:'bar',hdBrand:'',hdCode:'',inImg:'',ebInImg:'',oBrand:'',fxBrand:'',dfH:180,unit:'mm',gst:18};
+let uid=1,sid=1;
+const mkShade=o=>({id:sid++,label:'New shade',brand:'',code:'',sname:'',fin:'Suede',thk:'1 mm',color:'#c8a27a',ebBrand:'',ebCode:'',...o});
+const mk=(t,o={})=>{const p=PRE[t];return {id:uid++,t,name:p.l,room:p.room,w:p.w,h:p.h,d:p.d,q:1,sh:p.sh,st:p.st,dr:p.dr,shf:p.shf,par:p.par,rods:p.rods,exp:0,legs:p.legs,shade:S&&S.shades&&S.shades[0]?S.shades[0].id:1,...o}};
+let S=null;
+function sample(){sid=1;uid=1;const sh=[mkShade({label:'Kitchen shutters',sname:'Walnut',fin:'Suede',color:'#a0785a'}),mkShade({label:'Wardrobe & loft',sname:'Frosty white',fin:'High gloss',color:'#efeae2'})];
+ S={shades:sh};
+ return {proj:{client:'Sharma residence',site:'Flat 402',date:new Date().toISOString().slice(0,10)},set:{...DSET},shades:sh,
+ mods:[mk('base',{name:'Sink base',w:900,exp:1,shade:1}),mk('drawer',{shade:1}),mk('base',{name:'Hob base',w:900,shade:1}),mk('wall',{q:3,shade:1}),mk('tall',{exp:1,shade:1}),mk('wardrobe',{name:'Master wardrobe',room:'Master bedroom',w:1800,sh:4,exp:1,shade:2}),mk('loft',{room:'Master bedroom',w:1800,sh:4,shade:2})],rates:{},extras:[],sample:true}}
+function norm(){S.set={...DSET,...S.set};S.rates=S.rates||{};S.extras=S.extras||[];S.proj=S.proj||{};
+ for(const k of ['base','cBase','sBase','bBase'])if(OLDM[S.set[k]])S.set[k]=OLDM[S.set[k]];
+ if(!Array.isArray(S.shades)||!S.shades.length){sid=1;S.shades=[mkShade({label:'Outer shade 1'})]}
+ sid=Math.max(0,...S.shades.map(x=>x.id||0))+1;uid=Math.max(0,...S.mods.map(m=>m.id||0))+1;
+ if(OLDH[S.set.hinge]){if(S.set.hinge.includes('inset'))S.set.crank='15';S.set.hinge=OLDH[S.set.hinge]}if(!HINGES[S.set.hinge])S.set.hinge=DSET.hinge;S.screws=S.screws||{};if(S.set.scrType==='Chipboard screw CSK')S.set.scrType='Screws';if(S.proj)delete S.proj.sup;
+ const ids=S.shades.map(x=>x.id);S.mods.forEach(m=>{if(!ids.includes(m.shade))m.shade=ids[0];if(m.exp==null)m.exp=0;if(m.room==null)m.room=(PRE[m.t]&&PRE[m.t].room)||''})}
+try{S=JSON.parse(localStorage.getItem('modOrder2')||localStorage.getItem('modOrder')||'null')}catch(e){S=null}
+if(!S||!Array.isArray(S.mods))S=sample();
+norm();
+const save=()=>{try{localStorage.setItem('modOrder2',JSON.stringify(S))}catch(e){}};
+const toast=(t,undo)=>{const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>`+(undo?'<button id="undo">Undo</button>':'');toast.undo=undo||null;e.classList.toggle('act',!!undo);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove('on','act');toast.undo=null},undo?5000:1900)};
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+const hingesFor=h=>h<=900?2:h<=1500?3:h<=2000?4:5;
+const chSize=d=>{const inch=(d-40)/25.4;const s=[10,12,14,16,18,20,22,24].filter(x=>x<=inch);return s.length?s[s.length-1]:10};
+const r1=x=>Math.round(x*10)/10;
+const fmt=x=>Math.round(x).toLocaleString('en-IN');
+const nm=(b,t)=>(b&&b.trim()?b.trim()+' ':'')+t;
+const shadeOf=id=>S.shades.find(x=>x.id===id)||S.shades[0];
+const nextName=n=>{const m=String(n).match(/^(.*?)\s*(\d+)$/);return m?m[1]+' '+(+m[2]+1):n+' 2'};
+
+function modCalc(m,s){
+ const modular=s.work==='modular',W=num(m.w),H=num(m.h),D=num(m.d),cols=Math.max(1,Math.round(num(m.par))+1),dW=W/cols;
+ const sh=m.st==='open'?0:Math.round(num(m.sh)),dr=Math.round(num(m.dr)),shf=Math.round(num(m.shf)),par=Math.round(num(m.par)),exp=Math.min(2,Math.round(num(m.exp)));
+ const rows=dr?Math.ceil(dr/cols):0;
+ const dfh=dr?(sh===0?H/rows:num(s.dfH)||180):0;
+ const shH=Math.max(0,H-rows*dfh), shW=sh?W/sh:0, hasSh=shH>0&&sh>0;
+ const carc=2*H*D+2*W*D+par*H*D+shf*dW*D;
+ const bh=Math.max(80,dfh-40),bw=Math.max(100,dW-80),bd=Math.max(150,D-50);
+ const dbox=dr*(2*bd*bh+2*bw*bh), dbot=dr*bw*bd, back=W*H;
+ const shA=hasSh?sh*shW*shH:0, dfA=dr*dW*dfh, expA=exp*H*D;
+ 
+ const ebInMm=modular?(2*2*(H+D)+2*2*(W+D)+par*2*(H+D)+shf*2*(dW+D)+dr*(2*2*(bd+bh)+2*2*(bw+bh)))
+   :(2*H+2*W+par*H+shf*dW+dr*(2*bd+2*bw));
+ const ebOutMm=(hasSh?sh*2*(shW+shH):0)+dr*2*(dW+dfh)+exp*H;
+ let hin=0,lift=0;
+ let hin8=0;if(hasSh){if(m.st==='hinged'){hin=sh*hingesFor(shH);hin8=Math.min(sh,2*par)*hingesFor(shH)}if(m.st==='liftup'){hin=sh*2;lift=sh}}
+ const ct=num(s.ct)||18,jt=ct>=25?'50x4.5':ct>=18?'45x4':'40x4',bk=(num(s.bt)||8)<=9?'19x3.5':'25x4';
+ const wallFix=(m.t==='wall'||m.t==='loft')?4:['tall','wardrobe','sliding','crockery'].includes(m.t)?2:0;
+ const scr={};const sc=(k,v)=>{if(v>0)scr[k]=(scr[k]||0)+v};
+ sc('16x3.5',hin*4+lift*6+dr*12);sc(bk,Math.ceil(2*(W+H)/150)+dr*8);sc('25x4',dr*8);sc('30x4',dr*4+(modular?0:shf*4));
+ sc(jt,modular?8+4*par:16+8*par);sc('60x5',4);sc('75x5',wallFix);
+ const nRods=Math.round(num(m.rods));
+ return {carc,dbox,dbot,back,front:shA+dfA,expA,ebInMm,ebOutMm,hin,hin8,lift,scr,dr,shf,par,shH,shW,sh,hasSh,dfh,dW,cols,bh,bw,bd,
+  slideMm:m.st==='sliding'&&sh?W:0,rollers:m.st==='sliding'?sh:0,
+  handles:(m.st==='sliding'||!hasSh?0:sh)+dr, profMm:(m.st==='sliding'||!hasSh?0:sh*shW)+dr*dW,
+  ch:dr?chSize(D):0,rodMm:nRods*dW,rods:nRods,
+  legs:m.legs?(W>900?6:4):0,skirt:m.legs?W:0,hang:(m.t==='wall'||m.t==='loft')?2:0,lock:(m.t==='wardrobe'||m.t==='sliding')?1:0,
+  cam:modular?8+4*par:0,screws:modular?16+4*par+4*dr:30+10*par+4*shf+6*dr};
+}
+
+let ROWS=[],WARN=[],SCR={};
+const GROUP={Board:'board',Laminate:'lam','Edge band':'lam',Adhesive:'hw',Hardware:'hw',Fixings:'hw'};
+const CATC={Board:'cb',Laminate:'cl','Edge band':'ce',Adhesive:'ca',Hardware:'ch',Fixings:'cf'};
+function calc(){
+ const s=S.set,w=1+num(s.waste)/100,sheetA=num(s.sheet)||32,modular=s.work==='modular';
+ const A={},add=(k,v)=>A[k]=(A[k]||0)+v,ch={},SH={};SCR={};
+ S.mods.forEach(m=>{const q=Math.max(0,Math.round(num(m.q)));if(!q)return;const c=modCalc(m,s);
+  for(const k of ['carc','dbox','dbot','back','front','expA','ebInMm','ebOutMm','hin','hin8','lift','slideMm','rollers','handles','profMm','rodMm','rods','legs','skirt','hang','lock','cam','screws','shf','dr'])add(k,c[k]*q);
+  if(c.dr)ch[c.ch]=(ch[c.ch]||0)+c.dr*q;
+  for(const k in c.scr)SCR[k]=(SCR[k]||0)+c.scr[k]*q;
+  const sd=shadeOf(m.shade);SH[sd.id]=SH[sd.id]||{front:0,exp:0,eb:0,n:0};
+  SH[sd.id].front+=c.front*q;SH[sd.id].exp+=c.expA*q;SH[sd.id].eb+=c.ebOutMm*q;SH[sd.id].n+=q;
+  add('n',q)});
+ const sq=k=>(A[k]||0)/SQ;
+ const rows=[];WARN=[];
+ const R=(cat,key,item,spec,qty,unit,rate,o={})=>{if(qty>0)rows.push({cat,key,item,spec,qty,unit,def:rate,...o})};
+ const brate=(m,t,pl)=>Math.round((MATRATE[m]||2500)*(0.25+0.75*t/18)*(pl?1.35:1)/10)*10*sheetA/32;
+ const boards={};const B=(brand,mat,t,pl,area,use)=>{if(!area)return;const n=nm(brand,(pl&&!/pre-lam/i.test(mat)?'Pre-lam ':'')+mat+' '+t+' mm');boards[n]=boards[n]||{area:0,use:[],mat,t,pl};boards[n].area+=area;boards[n].use.push(use)};
+ B(s.cBrand,s.cBase,+s.ct,s.cFin==='prelam',sq('carc')+sq('dbox'),'carcass & drawer boxes');
+ B(s.sBrand,s.sBase,+s.st,s.sFin==='prelam',sq('front'),'shutters & drawer fronts');
+ B(s.bBrand,s.bBase,+s.bt,false,sq('back')+sq('dbot'),'back & drawer bottoms');
+ let totSheets=0;
+ for(const [n,b] of Object.entries(boards)){const q=Math.ceil(b.area*w/sheetA);totSheets+=q;
+  R('Board','b:'+n+':'+sheetA,n,b.use.join(', ')+' · '+r1(b.area)+' sq ft',q,'sheet',brate(b.mat,b.t,b.pl))}
+ if(!s.cBrand)WARN.push('Carcass board brand not chosen');
+ let inA=0;
+ if(s.cFin==='plain')inA+=2*(sq('carc')+sq('dbox'))-sq('expA')+sq('back');
+ if(s.sFin==='lam'||s.sFin==='acrylic')inA+=sq('front');
+ R('Laminate','li:'+s.inBrand+s.inLam+s.inCode,nm(s.inBrand,'Inner laminate '+s.inLam),(s.inCode?'Code '+s.inCode:'code not set')+' · '+r1(inA)+' sq ft',Math.ceil(inA*w/32),'sheet',s.inLam.includes('suede')?900:650,{warn:!s.inCode&&inA>0});
+ let outS=0,pastedOut=0,ebOutM=0;
+ S.shades.forEach(sd=>{const a=SH[sd.id];if(!a)return;
+  const tag=`${sd.label}${sd.sname?' · '+sd.sname:''}`;const codeTxt=sd.code?'Code '+sd.code:'code not set';
+  let lamA=a.exp/SQ;
+  if(s.sFin==='lam')lamA+=a.front/SQ;
+  const ls=Math.ceil(lamA*w/32);outS+=ls;pastedOut+=lamA;
+  R('Laminate','lo:'+sd.id+sd.brand+sd.code+sd.thk,nm(sd.brand,`${sd.thk} ${sd.fin} laminate`),`${codeTxt} · ${tag} · ${r1(lamA)} sq ft`,ls,'sheet',/gloss/i.test(sd.fin)?2200:1400,{warn:!sd.code,color:sd.color});
+  if(s.sFin==='acrylic'){const aa=a.front/SQ;pastedOut+=aa;R('Laminate','acr:'+sd.id,nm(sd.brand,'Acrylic sheet 1.5 mm'),`${codeTxt} · ${tag} · ${r1(aa)} sq ft`,Math.ceil(aa*w/32),'sheet',4800,{warn:!sd.code,color:sd.color})}
+  if(s.sFin==='pu')R('Laminate','pu:'+sd.id,'PU paint finish (both faces)',`${sd.code?'Shade '+sd.code:'shade not set'} · ${tag}`,Math.ceil(a.front/SQ*2),'sq ft',300,{warn:!sd.code,color:sd.color});
+  const m=a.eb/1000*1.1;ebOutM+=m;
+  R('Edge band','eo:'+sd.id+sd.ebBrand+sd.ebCode+s.ebOut,nm(sd.ebBrand,'Edge band '+s.ebOut),`${sd.ebCode?'Code '+sd.ebCode:'code not set'} · matches ${sd.code||sd.label} · ${Math.round(m)} m`,Math.ceil(m/(num(s.roll)||50)),'roll',s.ebOut.startsWith('2')?1200:700,{warn:!sd.ebCode,color:sd.color});
+  if(!sd.code)WARN.push(`Laminate code missing for “${sd.label}”`);
+  if(!sd.ebCode)WARN.push(`Edge band code missing for “${sd.label}”`);
+ });
+ const ebIn=(A.ebInMm||0)/1000*1.1,roll=num(s.roll)||50;
+ R('Edge band','ei:'+s.ebInBrand+s.ebIn+s.ebInCode,nm(s.ebInBrand,'Inner edge band '+s.ebIn),`${s.ebInCode?'Code '+s.ebInCode:'code not set'} · ${Math.round(ebIn)} m · ${modular?'all edges':'front edges'}`,Math.ceil(ebIn/roll),'roll',s.ebIn.startsWith('0.45')?250:450,{warn:!s.ebInCode&&ebIn>0});
+ const pasted=inA+pastedOut,brd=sq('carc')+sq('dbox')+sq('back');
+ const kg=Math.ceil((pasted/(num(s.covLam)||30)+brd/((num(s.covJoin)||100)*(modular?3:1)))*2)/2;
+ let left=Math.ceil(kg);const packs=[];for(const p of [50,20,10,5,2,1]){const c=Math.floor(left/p);if(c){packs.push(c+'×'+p+' kg');left-=c*p}}
+ R('Adhesive','fev:'+s.glueBrand+s.glue,nm(s.glueBrand,s.glue),(modular?'laminate pressing + dowels':'laminate pasting + joints')+' · buy '+packs.join(' + '),kg,'kg',400);
+ const ebM=ebIn+ebOutM;
+ if(modular)R('Adhesive','hm','Hot-melt glue granules (edge bander)',Math.round(ebM)+' m of edge band',Math.ceil(ebM/40*2)/2,'kg',450);
+ else R('Adhesive','sr',nm(s.glueBrand,'SR 998 / HeatX (edge band)'),Math.round(ebM)+' m of edge band',Math.max(0.5,Math.ceil(ebM/60*2)/2),'litre',480);
+ {const hr=HINGES[s.hinge]||180,butt=/butt|glass/i.test(s.hinge),hn=A.hin||0,h8=s.crank==='auto'&&!butt?(A.hin8||0):0;
+  if(butt)R('Hardware','h:'+s.hBrand+s.hinge,nm(s.hBrand,s.hinge),'by shutter height',hn,'pcs',hr);
+  else if(s.crank==='auto'){R('Hardware','h:'+s.hBrand+s.hinge+':0',nm(s.hBrand,s.hinge+' · 0 crank'),'full overlay, shutters on outer sides',hn-h8,'pcs',hr);R('Hardware','h:'+s.hBrand+s.hinge+':8',nm(s.hBrand,s.hinge+' · 8 crank'),'half overlay, shutters meeting at a partition',h8,'pcs',hr)}
+  else R('Hardware','h:'+s.hBrand+s.hinge+':'+s.crank,nm(s.hBrand,`${s.hinge} · ${s.crank} crank`),{0:'full overlay',8:'half overlay',15:'inset'}[s.crank]+' · by shutter height',hn,'pcs',hr)}
+ R('Hardware','lift'+s.oBrand,nm(s.oBrand,'Lift-up mechanism / gas strut'),'lift-up shutters',A.lift,'pcs',900);
+ Object.keys(ch).sort((a,b)=>a-b).forEach(z=>R('Hardware','c:'+s.chBrand+s.chan+':'+z,nm(s.chBrand,s.chan+' '+z+'"'),'drawer channel pair',ch[z],'pair',s.chan.startsWith('Tandem')?2400:s.chan.startsWith('Under')?1600:s.chan.endsWith('normal')?300:650));
+ const hdSpec=s.hdCode?'Model '+s.hdCode:'model not set';
+ if(s.handle==='profile')R('Hardware','hp'+s.hdBrand+s.hdCode,nm(s.hdBrand,'G / J profile handle'),hdSpec+' · shutters & drawers',Math.ceil((A.profMm||0)/304.8*1.05),'rft',120);
+ else if(s.handle==='push')R('Hardware','push'+s.hdBrand,nm(s.hdBrand,'Push-to-open latch'),'handleless shutters & drawers',A.handles,'pcs',90);
+ else R('Hardware','hd:'+s.hdBrand+s.handle+s.hdCode,nm(s.hdBrand,s.handle==='knob'?'Knob':'Bar handle'),hdSpec+' · shutters + drawers',A.handles,'pcs',s.handle==='knob'?80:150);
+ R('Hardware','slt'+s.oBrand,nm(s.oBrand,'Sliding wardrobe track set'),Math.round(A.slideMm||0)+' mm of track',Math.ceil((A.slideMm||0)/304.8),'rft',250);
+ R('Hardware','slr'+s.oBrand,nm(s.oBrand,'Sliding roller set'),'one per sliding shutter',A.rollers,'set',600);
+ R('Hardware','rod'+s.oBrand,nm(s.oBrand,'Wardrobe hanging rod (oval)'),'cut per section',Math.ceil((A.rodMm||0)/304.8),'rft',70);
+ R('Hardware','rodb'+s.oBrand,nm(s.oBrand,'Rod brackets'),'one pair per rod',A.rods,'pair',60);
+ R('Hardware','lock'+s.oBrand,nm(s.oBrand,'Wardrobe lock'),'one per wardrobe',A.lock,'pcs',250);
+ R('Hardware','leg'+s.oBrand,nm(s.oBrand,'Kitchen legs (adjustable)'),'base & tall units',A.legs,'pcs',45);
+ R('Hardware','sk','Skirting (PVC / aluminium)','below base units',Math.ceil((A.skirt||0)/304.8),'rft',80);
+ R('Hardware','hang'+s.oBrand,nm(s.oBrand,'Wall cabinet hangers'),'2 per wall / loft unit',A.hang,'pcs',90);
+ if(modular)R('Hardware','pin','Shelf support pins','4 per adjustable shelf',(A.shf||0)*4,'pcs',3);
+ R('Fixings','cam'+s.fxBrand,nm(s.fxBrand,'Minifix / cam connectors'),'with dowels',A.cam,'pcs',12);
+ R('Fixings','dow','Wooden dowels 8 × 35 mm','carcass joints',A.cam,'pcs',1);
+ const pack=num(s.scrPack)||100;let plugs=0;
+ SCREWS.forEach(([z,use,pr])=>{const pcs=scrQty(z);if(!pcs)return;const [L,d]=z.split('x');if(+L>=75)plugs+=pcs;
+  R('Fixings','scr:'+z+s.fxBrand+s.scrType+pack,nm(s.fxBrand,`${s.scrType} ${L} × ${d} mm`),`${use} · ${pcs} pcs`,Math.ceil(pcs*1.1/pack),'box of '+pack,Math.round(pr*pack))});
+ R('Fixings','plug','Wall plugs (gitti) 8 mm','for wall fixing screws',plugs,'pcs',1);
+ if(!modular)R('Fixings','nail','Nails / brad pins','back panels & beading',Math.max(0.5,Math.ceil((A.n||0)*0.15*2)/2),'kg',140);
+ if(A.hin&&!s.hBrand)WARN.push('Hinge brand not chosen');
+ if(A.dr&&!s.chBrand)WARN.push('Channel brand not chosen');
+ S.mods.forEach(m=>{if(!num(m.w)||!num(m.h)||!num(m.d))WARN.push(`“${m.name||'Cabinet'}” is missing a size`)});
+ const CO=['Board','Laminate','Edge band','Adhesive','Hardware','Fixings'];rows.sort((a,b)=>CO.indexOf(a.cat)-CO.indexOf(b.cat));
+ ROWS=rows;
+ return {totSheets,inS:Math.ceil(inA*w/32),outS,ebInR:Math.ceil(ebIn/roll),ebOutM,kg,hin:A.hin||0,drs:A.dr||0,n:A.n||0,brd};
+}
+const scrQty=z=>{const o=S.screws&&S.screws[z];return o!=null&&o!==''?Math.round(num(o)):Math.round(SCR[z]||0)};
+const rateOf=r=>S.rates[r.key]!=null&&S.rates[r.key]!==''?num(S.rates[r.key]):r.def;
+const subTotal=()=>ROWS.reduce((t,r)=>t+r.qty*rateOf(r),0)+S.extras.reduce((t,x)=>t+num(x.qty)*num(x.rate),0);
+function renderTotals(){const st=subTotal(),g=st*num(S.set.gst)/100,T='₹'+fmt(st+g);
+ $('#sub').textContent='₹'+fmt(st);$('#gstl').textContent='GST '+num(S.set.gst)+'%';$('#gstv').textContent='₹'+fmt(g);$('#tot').textContent=T;$('#tot2').textContent=T;$('#mbT').textContent=T}
+function renderOrder(){
+ let cat='',h='';
+ ROWS.forEach((r,i)=>{if(r.cat!==cat){cat=r.cat;h+=`<tr class="cat ${CATC[cat]||''}"><td colspan="6">${esc(cat)}</td></tr>`}
+  const sp=esc(r.spec).replace(/(code not set|model not set|shade not set)/,'<span class="wtag">$1</span>');
+  h+=`<tr${r.warn?' class="warn"':''}><td>${esc(r.item)}</td><td class="spec">${sp}</td><td class="n">${esc(r.qty)}</td><td>${esc(r.unit)}</td><td class="n"><input class="rate" inputmode="decimal" data-r="${i}" value="${esc(rateOf(r))}" aria-label="Rate for ${esc(r.item)}"></td><td class="n" id="am${i}">${fmt(r.qty*rateOf(r))}</td></tr>`});
+ if(S.extras.length){h+=`<tr class="cat"><td colspan="6">Extra items</td></tr>`;
+  S.extras.forEach((x,i)=>{h+=`<tr><td><input data-x="${i}" data-f="item" value="${esc(x.item)}" placeholder="Item" aria-label="Extra item"></td><td><input data-x="${i}" data-f="spec" value="${esc(x.spec)}" placeholder="Brand / code" aria-label="Spec"></td><td class="n"><input class="rate" data-x="${i}" data-f="qty" inputmode="decimal" value="${esc(x.qty)}" aria-label="Qty"></td><td><input data-x="${i}" data-f="unit" value="${esc(x.unit)}" style="width:80px" aria-label="Unit"></td><td class="n"><input class="rate" data-x="${i}" data-f="rate" inputmode="decimal" value="${esc(x.rate)}" aria-label="Rate"></td><td class="n"><span id="ax${i}">${fmt(num(x.qty)*num(x.rate))}</span> <button class="del" data-xd="${i}" aria-label="Remove item" title="Remove item">${TRASH}</button></td></tr>`})}
+ if(!ROWS.length&&!S.extras.length)h='<tr><td colspan="6" class="note">Add a cabinet row above to see the order.</td></tr>';
+ $('#ob').innerHTML=h;
+}
+function drawStack(n){
+ const svg=$('#stack'),Wd=svg.clientWidth||300,Hd=svg.clientHeight||190;
+ const show=Math.min(n,14),th=Math.min(14,(Hd-60)/Math.max(show,1)),bw=Math.min(Wd*0.78,320),x0=(Wd-bw)/2-10,sk=28;
+ let g=`<ellipse cx="${Wd/2}" cy="${Hd-14}" rx="${bw*0.62}" ry="10" fill="currentColor" opacity=".06"/>`;
+ for(let i=0;i<show;i++){const y=Hd-24-(i+1)*th,o=(i%3)*3-3;
+  g+=`<g transform="translate(${o},0)"><polygon points="${x0},${y} ${x0+bw},${y} ${x0+bw+sk},${y-sk*0.45} ${x0+sk},${y-sk*0.45}" fill="var(--wood)" stroke="var(--wood2)" stroke-width=".8"/>
+  <rect x="${x0}" y="${y}" width="${bw}" height="${th-1}" fill="var(--wood2)"/>
+  <line x1="${x0}" y1="${y+th*0.35}" x2="${x0+bw}" y2="${y+th*0.35}" stroke="var(--wood)"/><line x1="${x0}" y1="${y+th*0.7}" x2="${x0+bw}" y2="${y+th*0.7}" stroke="var(--wood)"/>
+  <polygon points="${x0+bw},${y} ${x0+bw+sk},${y-sk*0.45} ${x0+bw+sk},${y-sk*0.45+th-1} ${x0+bw},${y+th-1}" fill="var(--wood2)" opacity=".7"/></g>`}
+  if(!n)g+=`<text x="${Wd/2}" y="${Hd/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">No cabinets yet</text>`;
+ if(n>14)g+=`<text x="${Wd-8}" y="20" text-anchor="end" fill="currentColor" opacity=".6" font-size="13">showing 14 of ${n}</text>`;
+ svg.innerHTML=g;
+}
+const infoTxt=c=>`${r1((c.carc+c.dbox)/SQ)} sq ft board · ${c.hin} hinges${c.dr?` · ${c.dr}× ${c.ch}″ ch`:''}${c.hasSh&&c.shW?`<br>shutter ${Math.round(c.shW)}×${Math.round(c.shH)} mm`:''}`;
+let LAST={totSheets:0};
+function update(){
+ const r=calc();LAST=r;
+ $('#bigN').textContent=r.totSheets;$('#mbN').textContent=r.totSheets;
+ $('#bigSub').textContent=`${r.n} cabinet${r.n===1?'':'s'} · ${r1(r.brd)} sq ft of board · ${S.set.work==='modular'?'modular':'manual'} work`;
+ const kv=[['Inner laminate',r.inS+' sheets'],['Outer laminate ('+S.shades.length+' shade'+(S.shades.length>1?'s':'')+')',r.outS+' sheets'],['Edge band inner / outer',r.ebInR+' rolls / '+Math.round(r.ebOutM)+' m'],[nm(S.set.glueBrand,S.set.glue),r.kg+' kg'],['Hinges',r.hin+' pcs'],['Drawer channels',r.drs+' pairs']];
+ $('#kv').innerHTML=kv.map(([a,b])=>`<span>${esc(a)}</span><b>${esc(b)}</b>`).join('');
+ $('#warns').innerHTML=WARN.length?'<b>Before you order:</b><br>'+WARN.slice(0,6).map(esc).join('<br>')+(WARN.length>6?`<br>+${WARN.length-6} more`:''):'';
+ const rooms={};S.mods.forEach(m=>{const q=Math.max(0,Math.round(num(m.q)));if(!q)return;const c=modCalc(m,S.set);const k=(m.room||'').trim()||'No room';rooms[k]=rooms[k]||{n:0,a:0};rooms[k].n+=q;rooms[k].a+=(c.carc+c.dbox+c.back+c.dbot+c.front)/SQ*q});
+ const rk=Object.keys(rooms);$('#rooms').innerHTML=rk.length>1||(rk.length&&rk[0]!=='No room')?rk.map(k=>`<div><span>${esc(k)}</span><span>${rooms[k].n} cab · ${r1(rooms[k].a)} sq ft</span></div>`).join(''):'';
+ drawStack(r.totSheets);renderOrder();renderTotals();if(document.getElementById('scrB'))refreshScrews();
+ S.mods.forEach(m=>{const e=document.getElementById('ms'+m.id);if(e)e.innerHTML=infoTxt(modCalc(m,S.set))});
+ $('#modCount').textContent=`${S.mods.length} row${S.mods.length===1?'':'s'} · ${r.n} cabinet${r.n===1?'':'s'}`;
+ save();
+}
+const F=v=>{const f=U[S.set.unit]||1;return f===1?Math.round(v):Math.round(v/f*100)/100};
+const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`;
+const usedIn=id=>S.mods.filter(m=>m.shade===id).reduce((t,m)=>t+Math.round(num(m.q)),0);
+function renderShades(){
+ $('#shades').innerHTML=S.shades.map((sd,i)=>`<tr class="shade" data-s="${i}" style="--sc:${esc(sd.color)}">
+  <td class="stk"><div class="nmc"><input data-sf="label" value="${esc(sd.label)}" aria-label="Shade used for"></div></td>
+  <td><input data-sf="brand" list="dlLam" value="${esc(sd.brand)}" aria-label="Laminate brand" style="width:150px"></td>
+  <td><input data-sf="code" value="${esc(sd.code)}" placeholder="from catalogue" aria-label="Laminate code" style="width:130px"></td>
+  <td>${phCell('sh:'+i+':img',sd.img,'Laminate · '+sd.label)}</td>
+  <td><input data-sf="sname" value="${esc(sd.sname)}" aria-label="Shade name" style="width:140px"></td>
+  <td><select data-sf="fin" aria-label="Finish" style="width:130px">${['Suede','Matt','Gloss','High gloss','Texture','Super matt','Wood grain'].map(f=>opt(f,f,sd.fin)).join('')}</select></td>
+  <td><select data-sf="thk" aria-label="Thickness" style="width:100px">${['1 mm','0.8 mm','1.25 mm','1.5 mm'].map(f=>opt(f,f,sd.thk)).join('')}</select></td>
+  <td><input data-sf="ebBrand" list="dlEB" value="${esc(sd.ebBrand)}" aria-label="Edge band brand" style="width:130px"></td>
+  <td><input data-sf="ebCode" value="${esc(sd.ebCode)}" placeholder="matching code" aria-label="Edge band code" style="width:130px"></td>
+  <td>${phCell('sh:'+i+':ebImg',sd.ebImg,'Edge band · '+sd.label)}</td>
+  <td class="info" id="ss${sd.id}" style="min-width:70px">${usedIn(sd.id)}</td>
+  <td><button class="del" data-sdel aria-label="Remove shade" title="Remove shade">${TRASH}</button></td></tr>`).join('');
+}
+function renderMods(){
+ const u=S.set.unit;document.querySelectorAll('#modT .u').forEach(e=>e.textContent='('+u+')');
+ $('#mods').innerHTML=S.mods.length?S.mods.map((m,i)=>{const sd=shadeOf(m.shade);return `<tr class="mod" data-i="${i}" style="--sc:${esc(sd.color)}">
+  <td class="stk"><div class="nmc"><span class="rn">${i+1}</span><input data-f="name" value="${esc(m.name)}" aria-label="Cabinet name"></div></td>
+  <td><input data-f="room" list="dlRoom" value="${esc(m.room)}" aria-label="Room" style="width:160px"></td>
+  <td><input class="n" data-f="w" data-dim="1" inputmode="decimal" value="${F(m.w)}" aria-label="Width"></td>
+  <td><input class="n" data-f="h" data-dim="1" inputmode="decimal" value="${F(m.h)}" aria-label="Height"></td>
+  <td><input class="n" data-f="d" data-dim="1" inputmode="decimal" value="${F(m.d)}" aria-label="Depth"></td>
+  <td><input class="n2" data-f="q" inputmode="numeric" value="${esc(m.q)}" aria-label="Quantity"></td>
+  <td><input class="n2" data-f="sh" inputmode="numeric" value="${esc(m.sh)}" aria-label="Shutters"></td>
+  <td><select data-f="st" aria-label="Shutter type" style="width:130px">${opt('hinged','Hinged',m.st)}${opt('sliding','Sliding',m.st)}${opt('liftup','Lift-up',m.st)}${opt('open','Open (none)',m.st)}</select></td>
+  <td><input class="n2" data-f="dr" inputmode="numeric" value="${esc(m.dr)}" aria-label="Drawers"></td>
+  <td><input class="n2" data-f="shf" inputmode="numeric" value="${esc(m.shf)}" aria-label="Shelves"></td>
+  <td><input class="n2" data-f="par" inputmode="numeric" value="${esc(m.par)}" aria-label="Partitions"></td>
+  <td><input class="n2" data-f="rods" inputmode="numeric" value="${esc(m.rods)}" aria-label="Hanging rods"></td>
+  <td><select data-f="exp" aria-label="Exposed sides" style="width:64px">${opt(0,'0',m.exp)}${opt(1,'1',m.exp)}${opt(2,'2',m.exp)}</select></td>
+  <td><select data-f="shade" aria-label="Outer shade" style="width:170px">${S.shades.map(x=>opt(x.id,x.label+(x.code?' ('+x.code+')':''),m.shade)).join('')}</select></td>
+  <td style="text-align:center"><input type="checkbox" data-f="legs"${m.legs?' checked':''} aria-label="On legs with skirting"></td>
+  <td class="info" id="ms${m.id}"></td>
+  <td class="acts2"><button class="x ghost" data-a="dup" aria-label="Copy row">Copy</button> <button class="del" data-a="del" aria-label="Remove row" title="Remove row">${TRASH}</button></td></tr>`}).join(''):'<tr><td colspan="17" class="empty">No cabinets yet. Tap a type above to add your first row.</td></tr>';
+ $('#samplenote').hidden=!S.sample;
+}
+$('#adds').innerHTML=Object.entries(PRE).map(([k,p])=>`<button data-add="${k}">+ ${esc(p.l)}</button>`).join('');
+$('#addType').innerHTML=Object.entries(PRE).map(([k,p])=>`<option value="${k}">${esc(p.l)}</option>`).join('');
+document.querySelector('[data-k=hinge]').innerHTML=Object.keys(HINGES).map(h=>`<option>${esc(h)}</option>`).join('');
+document.querySelectorAll('select.mat').forEach(s=>s.innerHTML=MATS.map(m=>`<option>${esc(m)}</option>`).join(''));
+function loadSettings(){
+ document.querySelectorAll('[data-k]').forEach(e=>e.value=S.set[e.dataset.k]??'');
+ document.querySelectorAll('[data-p]').forEach(e=>e.value=S.proj[e.dataset.p]||'');
+ document.querySelectorAll('#work button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===S.set.work));
+ $('#worknote').textContent=S.set.work==='modular'?'Factory work: machine edge banding on all edges, minifix + dowel joints, hot-melt glue.':'Carpenter work at site: laminate pasted with Fevicol, front edges banded, screws and nails.';
+}
+const refreshShadeUse=()=>S.shades.forEach(sd=>{const e=document.getElementById('ss'+sd.id);if(e)e.textContent=usedIn(sd.id)});
+const addMod=(t,focus)=>{const last=S.mods[S.mods.length-1];const o={};if(last&&PRE[t].room===PRE[last.t]?.room){o.room=last.room;o.shade=last.shade}
+ S.mods.push(mk(t,o));S.sample=false;renderMods();refreshShadeUse();update();
+ const c=$('#mods').lastElementChild;if(c){c.scrollIntoView({behavior:'smooth',block:'nearest'});if(focus)c.querySelector('[data-f=w]')?.focus()}};
+document.addEventListener('input',e=>{const t=e.target;
+ if(S.sample&&(t.closest('.mod')||t.closest('.shade'))){S.sample=false;$('#samplenote').hidden=true}
+ if(t.dataset.k){S.set[t.dataset.k]=t.type==='number'?num(t.value):t.value;if(t.dataset.k==='unit')renderMods();update();return}
+ if(t.dataset.p!=null){S.proj[t.dataset.p]=t.value;save();return}
+ if(t.dataset.r!=null){const r=ROWS[+t.dataset.r];S.rates[r.key]=t.value;$('#am'+t.dataset.r).textContent=fmt(r.qty*rateOf(r));renderTotals();save();return}
+ if(t.dataset.x!=null){const x=S.extras[+t.dataset.x];x[t.dataset.f]=t.value;const a=$('#ax'+t.dataset.x);if(a)a.textContent=fmt(num(x.qty)*num(x.rate));renderTotals();save();return}
+ const sc=t.closest('.shade');if(sc&&t.dataset.sf){const sd=S.shades[+sc.dataset.s];sd[t.dataset.sf]=t.value;
+  if(t.dataset.sf==='color')sc.style.setProperty('--sc',t.value);
+  if(['label','code','color'].includes(t.dataset.sf)){const keep=document.activeElement;renderMods();keep&&keep.focus&&keep.focus()}
+  update();return}
+ const card=t.closest('.mod');if(card&&t.dataset.f){const m=S.mods[+card.dataset.i];const f=t.dataset.f;
+  if(f==='legs')m.legs=t.checked;else if(t.dataset.dim)m[f]=num(t.value)*(U[S.set.unit]||1);else if(f==='shade'){m.shade=+t.value;card.style.setProperty('--sc',shadeOf(m.shade).color)}else m[f]=t.value;
+  if(f==='q'||f==='shade')refreshShadeUse();
+  update()}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;const tr=t.closest&&t.closest('tr.mod');if(!tr||!t.dataset||!t.dataset.f||t.tagName==='BUTTON')return;
+ e.preventDefault();const f=t.dataset.f,i=+tr.dataset.i;let nx;
+ if(e.shiftKey){nx=$('#mods').querySelector(`tr.mod[data-i="${i-1}"]`)}
+ else{nx=$('#mods').querySelector(`tr.mod[data-i="${i+1}"]`);
+  if(!nx){S.mods.splice(i+1,0,{...S.mods[i],id:uid++,name:nextName(S.mods[i].name)});renderMods();refreshShadeUse();update();nx=$('#mods').querySelector(`tr.mod[data-i="${i+1}"]`);toast('New row added (copy of row '+(i+1)+')')}}
+ nx&&nx.querySelector(`[data-f="${f}"]`)?.focus()});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]'))setTimeout(()=>{try{t.select()}catch(x){}},0)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='undo'){const u=toast.undo;$('#toast').classList.remove('on','act');toast.undo=null;u&&u();return}
+ if(b.dataset.w){S.set.work=b.dataset.w;loadSettings();update()}
+ else if(b.dataset.add)addMod(b.dataset.add,false);
+ else if(b.dataset.a){const i=+b.closest('.mod').dataset.i;if(b.dataset.a==='del'){const gone=S.mods.splice(i,1)[0];renderMods();toast('Removed '+gone.name,()=>{S.mods.splice(i,0,gone);renderMods();refreshShadeUse();update()})}else{S.mods.splice(i+1,0,{...S.mods[i],id:uid++,name:nextName(S.mods[i].name)});renderMods()}refreshShadeUse();update()}
+ else if(b.hasAttribute('data-sdel')&&S.shades.length<2)toast('Keep at least one shade');
+ else if(b.hasAttribute('data-sdel')){const i=+b.closest('.shade').dataset.s;const gone=S.shades.splice(i,1)[0];const moved=S.mods.filter(m=>m.shade===gone.id);moved.forEach(m=>m.shade=S.shades[0].id);renderShades();renderMods();update();
+  toast('Shade removed; its cabinets moved to '+S.shades[0].label,()=>{S.shades.splice(i,0,gone);moved.forEach(m=>m.shade=gone.id);renderShades();renderMods();update()})}
+ else if(b.dataset.xd!=null){S.extras.splice(+b.dataset.xd,1);update()}
+});
+$('#addRow').onclick=()=>addMod($('#addType').value,true);
+$('#addShade').onclick=()=>{const cols=['#b8c9e8','#e8b8a0','#a8dcc8','#cdb8e8','#f2dc98','#f2b8c8'];S.shades.push(mkShade({label:'Shade '+(S.shades.length+1),color:cols[S.shades.length%cols.length]}));renderShades();renderMods();update();const c=$('#shades').lastElementChild;c&&c.querySelector('input').focus()};
+$('#addX').onclick=()=>{S.extras.push({item:'',spec:'',qty:1,unit:'pcs',rate:0});update();const ins=document.querySelectorAll('[data-x][data-f=item]');ins[ins.length-1]?.focus()};
+$('#prt').onclick=()=>{try{window.print()}catch(e){toast('Open the file in Chrome to print')}};
+const copy=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){const ta=$('#bk');ta.value=txt;ta.closest('details').open=true;ta.focus();ta.select();toast('Select and copy from the box')}};
+function orderText(withRates){
+ const p=S.proj,grp=$('#forSup').value;
+ const rows=ROWS.filter(r=>grp==='all'||GROUP[r.cat]===grp);
+ let t=`*MATERIAL ORDER*\n${p.client?'Project: '+p.client+'\n':''}${p.site?'Site: '+p.site+'\n':''}${p.date?'Date: '+p.date+'\n':''}Work: ${S.set.work==='modular'?'Modular':'Manual'}\n`;
+ let cat='',st=0;rows.forEach(r=>{if(r.cat!==cat){cat=r.cat;t+=`\n*${cat}*\n`}const code=(r.spec.match(/(Code|Model|Shade) [^·]+/)||[''])[0].trim();
+  t+=`- ${r.item}${code?' ['+code+']':''}: *${r.qty} ${r.unit}*${withRates?` × ₹${rateOf(r)} = ₹${fmt(r.qty*rateOf(r))}`:''}\n`;st+=r.qty*rateOf(r)});
+ const xs=grp==='all'?S.extras.filter(x=>x.item):[];if(xs.length){t+='\n*Extra*\n';xs.forEach(x=>{t+=`- ${x.item}${x.spec?' ('+x.spec+')':''}: *${x.qty} ${x.unit}*${withRates?` × ₹${x.rate}`:''}\n`;st+=num(x.qty)*num(x.rate)})}
+ if(withRates){const g=st*num(S.set.gst)/100;t+=`\nSubtotal ₹${fmt(st)} + GST ${num(S.set.gst)}% ₹${fmt(g)}\n*Total: ₹${fmt(st+g)}*`}
+ if(!rows.length&&!xs.length)t+='\n(no items for this supplier)';return t;
+}
+$('#cpTxt').onclick=$('#mbCopy').onclick=()=>copy(orderText(false),'Order copied, paste in WhatsApp');
+$('#cpTxtR').onclick=()=>copy(orderText(true),'Order with rates copied');
+const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+$('#cpCsv').onclick=()=>{
+ const lines=[['Category','Item','Spec / code','Qty','Unit','Rate','Amount'].join(',')];
+ ROWS.forEach(r=>lines.push([r.cat,r.item,r.spec,r.qty,r.unit,rateOf(r),Math.round(r.qty*rateOf(r))].map(q).join(',')));
+ S.extras.forEach(x=>lines.push(['Extra',x.item,x.spec,x.qty,x.unit,x.rate,Math.round(num(x.qty)*num(x.rate))].map(q).join(',')));
+ copy(lines.join('\n'),'CSV copied, paste into Excel')};
+$('#bkCopy').onclick=()=>copy(btoa(unescape(encodeURIComponent(JSON.stringify(S)))),'Backup code copied');
+$('#bkLoad').onclick=()=>{try{const v=$('#bk').value.trim();const o=JSON.parse(v.startsWith('{')?v:decodeURIComponent(escape(atob(v))));if(!Array.isArray(o.mods))throw 0;openState(o);toast('Project loaded')}catch(e){toast('That code could not be read')}};
+$('#clr').onclick=()=>{const old=S.mods;S.mods=[];S.sample=false;renderMods();refreshShadeUse();update();toast('All cabinets cleared',()=>{S.mods=old;renderMods();refreshShadeUse();update()})};
+$('#rst').onclick=()=>{const keep=S.rates;const o=sample();o.rates=keep;openState(o);toast('Sample loaded')};
+const ro=new ResizeObserver(()=>drawStack(LAST.totSheets));ro.observe($('#stack'));
+function renderScrews(){const pack=num(S.set.scrPack)||100;$('#scrB').innerHTML=SCREWS.map(([z,use])=>{const o=S.screws[z]??'',sug=Math.round(SCR[z]||0);return `<tr><td><b>${z.replace('x',' × ')}</b></td><td class="note">${esc(use)}</td><td style="text-align:right"><input class="n" data-sc="${z}" inputmode="numeric" value="${esc(o)}" placeholder="${sug}" aria-label="Screws ${z} pcs"></td><td style="text-align:right" id="sb${z.replace('.','_')}">${scrQty(z)?Math.ceil(scrQty(z)*1.1/pack):'–'}</td></tr>`}).join('')}
+const refreshScrews=()=>{const pack=num(S.set.scrPack)||100;SCREWS.forEach(([z])=>{const i=document.querySelector(`[data-sc="${z}"]`);if(i)i.placeholder=Math.round(SCR[z]||0);const b=document.getElementById('sb'+z.replace('.','_'));if(b)b.textContent=scrQty(z)?Math.ceil(scrQty(z)*1.1/pack):'–'})};
+document.addEventListener('input',e=>{const z=e.target.dataset&&e.target.dataset.sc;if(z){S.screws[z]=e.target.value;update()}});
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+function phCell(key,src,cap){return `<div class="ph">${src?`<button class="thumb" data-view="${esc(cap)}" data-src="${esc(src)}" aria-label="View photo"><img src="${esc(src)}" alt=""></button><button class="rm ghost" data-imgrm="${key}" aria-label="Remove photo" title="Remove photo">✕</button>`:''}<button class="add" data-img="${key}">📷 ${src?'Change':'Add photo'}</button></div>`}
+function renderInnerImgs(){$('#inImgs').innerHTML=`<div>Inner laminate photo${phCell('set:inImg',S.set.inImg,'Inner laminate')}</div><div>Inner edge band photo${phCell('set:ebInImg',S.set.ebInImg,'Inner edge band')}</div>`}
+let imgKey=null;
+const setImg=(key,v)=>{const [w,a,b]=key.split(':');if(w==='set')S.set[a]=v;else if(S.shades[+a])S.shades[+a][b]=v;renderShades();renderInnerImgs();update()};
+$('#imgPick').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!imgKey)return;const key=imgKey;const rd=new FileReader();
+ rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setImg(key,c.toDataURL('image/jpeg',0.72));toast('Photo added')};im.onerror=()=>toast('That photo could not be read');im.src=rd.result};rd.readAsDataURL(f)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.img){imgKey=b.dataset.img;$('#imgPick').click()}
+ else if(b.dataset.imgrm){setImg(b.dataset.imgrm,'');toast('Photo removed')}
+ else if(b.dataset.src){$('#viewImg').src=b.dataset.src;$('#viewCap').textContent=b.dataset.view||'';try{$('#view').showModal()}catch(x){$('#view').setAttribute('open','')}}});
+$('#viewClose').onclick=()=>$('#view').close();
+$('#view').addEventListener('click',e=>{if(e.target.id==='view')$('#view').close()});
+/* saved projects by customer name */
+const PK='modOrderProjects';
+const getP=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return {}}};
+const putP=o=>{try{localStorage.setItem(PK,JSON.stringify(o));return true}catch(e){toast('Storage full: remove some photos or old projects');return false}};
+function renderSaves(sel){const P=getP(),ks=Object.keys(P).sort((a,b)=>(P[b].at||'').localeCompare(P[a].at||''));
+ $('#svList').innerHTML=ks.length?ks.map(k=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(k)} · ${esc((P[k].at||'').slice(0,10))}</option>`).join(''):'<option value="">No saved projects yet</option>';
+ const cur=(S.proj.client||'').trim();$('#svNote').textContent=cur&&P[cur]?`“${cur}” last saved ${new Date(P[cur].at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}`:`${ks.length} saved project${ks.length===1?'':'s'} on this device`}
+const saveCur=quiet=>{const n=(S.proj.client||'').trim();if(!n){if(!quiet){toast('Type the client name first');document.querySelector('[data-p=client]').focus()}return false}
+ const P=getP(),had=!!P[n];P[n]={at:new Date().toISOString(),S:JSON.parse(JSON.stringify(S))};if(!putP(P))return false;renderSaves(n);if(!quiet)toast(had?`Updated “${n}”`:`Saved “${n}”`);return true};
+const openState=o=>{S=o;norm();loadSettings();renderShades();renderInnerImgs();renderMods();update();renderScrews()};
+$('#svBtn').onclick=()=>saveCur(false);
+$('#svOpen').onclick=()=>{const k=$('#svList').value,P=getP();if(!k||!P[k])return toast('Pick a saved project');saveCur(true);openState(JSON.parse(JSON.stringify(P[k].S)));renderSaves(k);toast(`Opened “${k}”`)};
+$('#svDel').innerHTML=TRASH;
+$('#svDel').onclick=()=>{const k=$('#svList').value,P=getP();if(!k||!P[k])return;const gone=P[k];delete P[k];putP(P);renderSaves();toast(`Deleted “${k}”`,()=>{const Q=getP();Q[k]=gone;putP(Q);renderSaves(k)})};
+$('#svNew').onclick=()=>{const saved=saveCur(true);const keep={set:{...S.set,inImg:'',ebInImg:''},rates:S.rates};sid=1;uid=1;
+ openState({proj:{client:'',site:'',date:new Date().toISOString().slice(0,10)},set:keep.set,rates:keep.rates,shades:[mkShade({label:'Outer shade 1'})],mods:[],extras:[],sample:false});
+ renderSaves();toast(saved?'Previous project saved. New project started':'New project started');document.querySelector('[data-p=client]').focus()};
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.p==='client')renderSaves($('#svList').value)});
+update();renderScrews();loadSettings();renderShades();renderInnerImgs();renderMods();update();renderSaves((S.proj.client||'').trim());
+}
+</script>
+</body>
+</html>
